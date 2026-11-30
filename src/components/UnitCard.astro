@@ -15,7 +15,7 @@ const spec = [`${u.bedrooms} bd`, `${u.bathrooms} ba`, u.squareFeet ? `${u.squar
     <span class="chip">{u.bedrooms} {lang === 'ja' ? 'ベッド' : 'bedroom'}</span>
   </div>
   <div class="card-body">
-    <h3>{href ? <a href={href} class="card-link" aria-label={`${u.propertyName}: photos and available homes`}>{u.propertyName}</a> : u.propertyName}</h3>
+    <h3>{href ? <a href={href} class="card-link" aria-label={`${u.propertyName}: photos and details`}>{u.propertyName}</a> : u.propertyName}</h3>
     <p class="muted" style="font-size: 14px;">{spec}</p>
     <p class="price">{rent}<small> {s.units.mo}</small></p>
     <p class="muted" style="font-size: 13px;">{s.units.available} {avail}</p>

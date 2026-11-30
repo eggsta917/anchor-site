@@ -12,7 +12,7 @@ const root = lang === 'ja' ? '/ja' : '';
 const listings = await getListings();
 const hrefFor = (name: string) => {
   const b = buildings.find((x) => x.name === name);
-  return b ? `/buildings/${b.slug}/#available` : undefined; // building pages are English-only
+  return b ? `/buildings/${b.slug}/` : undefined; // building pages are English-only
 };
 
 ---
