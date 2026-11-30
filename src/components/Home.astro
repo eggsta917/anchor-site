@@ -10,6 +10,10 @@ const { lang = 'en' } = Astro.props;
 const s = useT(lang);
 const root = lang === 'ja' ? '/ja' : '';
 const listings = await getListings();
+const hrefFor = (name: string) => {
+  const b = buildings.find((x) => x.name === name);
+  return b ? `/buildings/${b.slug}/#available` : undefined; // building pages are English-only
+};
 
 ---
 <!-- hero -->
@@ -48,7 +52,7 @@ const listings = await getListings();
       <p class="muted" style="font-size: 14px;">{s.units.live}</p>
     </div>
     {listings.length ? (
-      <div class="grid grid-3">{listings.slice(0, 3).map((u) => <UnitCard u={u} lang={lang} openIncome={buildings.find((b) => b.name === u.propertyName)?.openIncome} planSrc={planFor(u.propertyName, u.bedrooms)} />)}</div>
+      <div class="grid grid-3">{listings.slice(0, 3).map((u) => <UnitCard u={u} lang={lang} href={hrefFor(u.propertyName)} openIncome={buildings.find((b) => b.name === u.propertyName)?.openIncome} planSrc={planFor(u.propertyName, u.bedrooms)} />)}</div>
     ) : (
       <p class="lede">{s.units.none}</p>
     )}
