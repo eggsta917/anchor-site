@@ -46,6 +46,9 @@ export type LeadInput = {
   propertyId?: string;
   source: 'website' | 'waitlist' | 'sms';
   smsConsent: boolean;
+  /** social post reference carried in the link the visitor arrived on */
+  ref?: string;
+  utmSource?: string;
 };
 
 const penv = (typeof process !== 'undefined' ? process.env : {}) as Record<string, string | undefined>;
@@ -195,10 +198,18 @@ export async function createLead(lead: LeadInput): Promise<{ ok: boolean; id?: s
       console.error('[appfolio] lead not sent: no AppFolio property for', lead.propertyId ?? '(none)', lead);
       return { ok: false, error: 'no-property' };
     }
-    const source = `anchorrentalshawaii.com/${lead.source}`;
+    // The post reference rides in Source and in the note so it shows on the
+    // guest card and in guest card exports ("ref A261201-1").
+    const source = `anchorrentalshawaii.com/${lead.source}${lead.ref ? ` ref ${lead.ref}` : ''}`;
+    const attribution = lead.ref
+      ? ` Came from social post ref ${lead.ref}${lead.utmSource ? ` (${lead.utmSource})` : ''}.`
+      : lead.utmSource
+        ? ` Came from ${lead.utmSource} (no post reference).`
+        : '';
     const note = lead.smsConsent
       ? 'Submitted on anchorrentalshawaii.com. SMS consent given on the website form.'
       : 'Submitted on anchorrentalshawaii.com. No SMS consent given.';
+    const message = note + attribution;
     const body = {
       FirstName: lead.firstName,
       LastName: lead.lastName,
@@ -209,7 +220,7 @@ export async function createLead(lead: LeadInput): Promise<{ ok: boolean; id?: s
       Bedrooms: lead.bedrooms,
       MaxRent: lead.budget != null ? String(lead.budget) : undefined,
       Source: source,
-      Messages: [{ PropertyId, Message: note, Source: source, Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') }],
+      Messages: [{ PropertyId, Message: message, Source: source, Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') }],
     };
     const res = await fetch(`${API}/leads`, {
       method: 'POST',

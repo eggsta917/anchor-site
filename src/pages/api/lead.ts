@@ -24,6 +24,9 @@ export const POST: APIRoute = async ({ request }) => {
     propertyId: body.propertyId,
     source: body.source === 'website' ? 'website' : 'waitlist',
     smsConsent: Boolean(body.smsConsent),
+    // social post reference, e.g. A261201-1 (strict format; anything else is dropped)
+    ref: /^[A-Z]\d{6}-\d{1,3}$/.test(String(body.ref ?? '')) ? String(body.ref) : undefined,
+    utmSource: /^[a-z0-9_]{2,20}$/.test(String(body.utmSource ?? '')) ? String(body.utmSource) : undefined,
   });
 
   return new Response(JSON.stringify(result), {
