@@ -41,6 +41,8 @@ const s = useT(lang);
         source: 'waitlist',
         smsConsent: true,
         lang: document.documentElement.lang,
+        ref: (() => { try { return sessionStorage.getItem('ar_ref') || undefined; } catch { return undefined; } })(),
+        utmSource: (() => { try { return sessionStorage.getItem('ar_src') || undefined; } catch { return undefined; } })(),
       };
       const btn = form.querySelector('button')!;
       btn.disabled = true;

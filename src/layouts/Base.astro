@@ -79,5 +79,18 @@ const apply = import.meta.env.PUBLIC_APPLY_URL ?? '#';
       </span>
     </div>
   </footer>
+  <script is:inline>
+    // Remember which social post (ref) and channel brought this visitor, for
+    // this browser tab only, so a later waitlist sign-up can be credited to it.
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        var ref = (q.get('ref') || '').toUpperCase();
+        if (/^[A-Z]\d{6}-\d{1,3}$/.test(ref)) sessionStorage.setItem('ar_ref', ref);
+        var src = (q.get('utm_source') || '').toLowerCase();
+        if (/^[a-z0-9_]{2,20}$/.test(src)) sessionStorage.setItem('ar_src', src);
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
