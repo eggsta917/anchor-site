@@ -19,12 +19,13 @@ const side = (u: Listing) => {
   return b.courtyardStacks.includes(num(u) % 100) ? 'Courtyard side' : 'Outer side';
 };
 const hasSide = rows.some((u) => side(u));
+const hasTour = rows.some((u) => u.showingUrl);
 const rents = rows.map((u) => u.rent).filter((r) => r > 0);
 const range = rents.length ? (Math.min(...rents) === Math.max(...rents) ? money(rents[0]) : `${money(Math.min(...rents))}–${money(Math.max(...rents))}`) : '';
 ---
 <p class="lede" style="margin-bottom: 24px; color: inherit;">
   {rows.length} {rows.length === 1 ? 'home' : 'homes'} available{range && <> · {range} a month</>}.
-  Pick a home and apply online in about 15 minutes.
+  {hasTour ? 'Pick a home, book a showing online, or apply in about 15 minutes.' : 'Pick a home and apply online in about 15 minutes.'}
 </p>
 <div class="avail" role="table" aria-label={`Available homes at ${b.name}`}>
   <div class="avail-row avail-head" role="row">
@@ -34,7 +35,7 @@ const range = rents.length ? (Math.min(...rents) === Math.max(...rents) ? money(
     <span role="columnheader">Size</span>
     <span role="columnheader">Rent</span>
     <span role="columnheader">Available</span>
-    <span role="columnheader"><span class="sr-only">Apply</span></span>
+    <span role="columnheader"><span class="sr-only">Tour or apply</span></span>
   </div>
   {rows.map((u) => (
     <div class="avail-row" role="row">
@@ -44,12 +45,15 @@ const range = rents.length ? (Math.min(...rents) === Math.max(...rents) ? money(
       <span role="cell" data-label="Size">{u.bedrooms} bd · {u.bathrooms} ba{u.squareFeet ? ` · ${u.squareFeet} sq ft` : ''}</span>
       <span role="cell" data-label="Rent" class="avail-rent">{money(u.rent)}<small> / mo</small></span>
       <span role="cell" data-label="Available">{date(u.availableOn)}</span>
-      <span role="cell" class="avail-cta"><a href={u.applicationUrl} class="btn btn-primary btn-sm" rel="noopener" aria-label={`Apply for home ${u.unit}`}>Apply</a></span>
+      <span role="cell" class="avail-cta">
+        {u.showingUrl && <a href={u.showingUrl} class="btn btn-outline btn-sm" rel="noopener" aria-label={`Schedule a showing of home ${u.unit}`}>Tour</a>}
+        <a href={u.applicationUrl} class="btn btn-primary btn-sm" rel="noopener" aria-label={`Apply for home ${u.unit}`}>Apply</a>
+      </span>
     </div>
   ))}
 </div>
 
-<style define:vars={{ cols: hasSide ? '0.7fr 0.6fr 1.2fr 1.8fr 1fr 1.1fr 84px' : '0.7fr 0.6fr 1.8fr 1fr 1.1fr 84px' }}>
+<style define:vars={{ cols: (hasSide ? '0.7fr 0.6fr 1.2fr 1.8fr 1fr 1.1fr ' : '0.7fr 0.6fr 1.8fr 1fr 1.1fr ') + (hasTour ? '164px' : '84px') }}>
   .avail { background: var(--white); color: var(--teal-dark); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
   .avail-row { display: grid; grid-template-columns: var(--cols); gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 15px; }
   .avail-row:first-child { border-top: 0; }
@@ -57,12 +61,12 @@ const range = rents.length ? (Math.min(...rents) === Math.max(...rents) ? money(
   .avail-home { font-family: var(--font-head); font-weight: 700; font-size: 17px; }
   .avail-rent { font-weight: 700; }
   .avail-rent small { font-weight: 400; color: var(--teal-ink); }
-  .avail-cta { text-align: right; }
+  .avail-cta { display: flex; gap: 8px; justify-content: flex-end; }
   @media (max-width: 760px) {
     .avail-head { display: none; }
     .avail-row { grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 16px; }
     .avail-row [data-label]::before { content: attr(data-label) ': '; color: var(--teal-ink); font-size: 13px; font-weight: 400; font-family: var(--font-body, inherit); }
-    .avail-cta { grid-column: 1 / -1; text-align: left; margin-top: 6px; }
-    .avail-cta .btn { width: 100%; }
+    .avail-cta { grid-column: 1 / -1; justify-content: stretch; margin-top: 6px; }
+    .avail-cta .btn { flex: 1; }
   }
 </style>

@@ -32,6 +32,8 @@ export type Listing = {
   amenities: string[];
   photos: { full: string; thumb: string }[];
   applicationUrl: string;
+  /** AppFolio self-scheduling page for this home; empty when not available. */
+  showingUrl: string;
 };
 
 export type LeadInput = {
@@ -248,7 +250,20 @@ function normalizeListing(r: any): Listing {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     photos: (r.UnitPhotos ?? []).map((p: any) => ({ full: p.Url, thumb: p.ThumbnailUrl ?? p.Url })),
     applicationUrl: r.ApplicationURL ?? get('PUBLIC_APPLY_URL') ?? '#',
+    showingUrl: showingUrlFor(r.ApplicationURL, r.Id),
   };
+}
+
+/** The listing's "Schedule Showing" page on the AppFolio listings site (same host as its apply link). */
+function showingUrlFor(applicationUrl?: string, id?: string): string {
+  if (!applicationUrl || !id) return '';
+  try {
+    const u = new URL(applicationUrl);
+    if (!u.hostname.endsWith('.appfolio.com')) return '';
+    return `${u.origin}/listings/showings/new?listable_uid=${encodeURIComponent(String(id))}&source=Website`;
+  } catch {
+    return '';
+  }
 }
 
 export const mockListings: Listing[] = [
@@ -267,6 +282,7 @@ export const mockListings: Listing[] = [
     amenities: ['Air conditioning', 'In-unit laundry hookup', 'Secured entry'],
     photos: [{ full: '/images/unit-1br.jpg', thumb: '/images/unit-1br.jpg' }],
     applicationUrl: get('PUBLIC_APPLY_URL') ?? '#',
+    showingUrl: '',
   },
   {
     id: 'mb-2br',
@@ -283,5 +299,6 @@ export const mockListings: Listing[] = [
     amenities: ['Air conditioning', 'Secured entry'],
     photos: [{ full: '/images/unit-1br.jpg', thumb: '/images/unit-1br.jpg' }],
     applicationUrl: get('PUBLIC_APPLY_URL') ?? '#',
+    showingUrl: '',
   },
 ];

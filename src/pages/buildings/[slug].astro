@@ -14,6 +14,8 @@ const b = buildings.find((x) => x.slug === Astro.params.slug);
 if (!b) return new Response('Not found', { status: 404 });
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=900');
 const listings = (await getListings()).filter((u) => u.propertyName === b.name);
+// Header button: the scheduling page of the lowest-numbered home that offers one.
+const tourUrl = [...listings].sort((x, y) => (parseInt(x.unit, 10) || 0) - (parseInt(y.unit, 10) || 0)).find((u) => u.showingUrl)?.showingUrl ?? '';
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
 ---
 <Base title={b.name} description={b.blurb} showBanner={false}>
@@ -41,6 +43,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
         {listings.length > 0 && (
           <p style="margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap;">
             <a href="#available" class="btn btn-primary">See {listings.length} available {listings.length === 1 ? 'home' : 'homes'}</a>
+            {tourUrl && <a href={tourUrl} class="btn btn-outline" rel="noopener">Schedule a showing</a>}
             <a href="#waitlist" class="btn btn-outline">Ask a question</a>
           </p>
         )}
